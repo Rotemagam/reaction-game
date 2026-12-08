@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="תגובה מהירה – משחק רפלקסים עם לוח מובילים משותף">
+  <title>תגובה מהירה</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23f97316'/%3E%3Ccircle cx='50' cy='50' r='28' fill='%23fff'/%3E%3Ccircle cx='50' cy='50' r='13' fill='%23f97316'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+
+    <!-- מסך פתיחה -->
+    <section id="screen-home" class="screen active" aria-labelledby="home-title">
+      <div class="card">
+        <div class="logo" aria-hidden="true"><span></span></div>
+        <h1 id="home-title">תגובה מהירה</h1>
+        <p class="tagline">כמה מהר האצבעות שלך?</p>
+
+        <ol class="rules">
+          <li>יש לך <strong>30 שניות</strong>.</li>
+          <li>עיגולים מופיעים במקומות אקראיים – לחצו עליהם כמה שיותר מהר.</li>
+          <li>כל פגיעה: <strong>50 נק׳</strong> + בונוס מהירות עד 50.</li>
+          <li><strong>5 פגיעות ברצף</strong> = ניקוד כפול!</li>
+          <li>לחיצה על הרקע או עיגול שנעלם: <strong>‎-10</strong> ואיפוס הרצף.</li>
+          <li>ככל שהזמן עובר העיגולים נעלמים מהר יותר.</li>
+        </ol>
+
+        <form id="nick-form" autocomplete="off" novalidate>
+          <label for="nickname">כינוי ללוח המובילים</label>
+          <input id="nickname" name="nickname" type="text" maxlength="16"
+                 placeholder="2–16 תווים" inputmode="text" enterkeyhint="go" required>
+          <p class="hint">רק הכינוי נשמר. בלי שם אמיתי, בלי מייל.</p>
+          <p id="nick-error" class="error" role="alert" hidden></p>
+          <button type="submit" class="btn primary">התחל לשחק</button>
+        </form>
+        <button type="button" class="btn ghost" data-go="leaderboard">לוח מובילים</button>
+        <p id="conn-status" class="conn" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- מסך משחק -->
+    <section id="screen-game" class="screen" aria-label="משחק">
+      <header class="hud">
+        <div class="hud-item"><span class="hud-label">זמן</span><span id="hud-time">30.0</span></div>
+        <div class="hud-item"><span class="hud-label">ניקוד</span><span id="hud-score">0</span></div>
+        <div class="hud-item"><span class="hud-label">רצף</span><span id="hud-streak">0</span></div>
+      </header>
+      <div class="timebar"><div id="timebar-fill"></div></div>
+      <div id="arena" class="arena">
+        <div id="countdown" class="countdown" aria-live="assertive"></div>
+        <button id="target" class="target" type="button" aria-label="מטרה" hidden></button>
+      </div>
+    </section>
+
+    <!-- מסך סיום -->
+    <section id="screen-result" class="screen" aria-labelledby="result-title">
+      <div class="card">
+        <h2 id="result-title">נגמר הזמן!</h2>
+        <p class="big-score"><span id="res-score">0</span><small>נקודות</small></p>
+        <p id="res-best" class="best-badge" hidden>שיא אישי חדש! 🎉</p>
+        <dl class="stats">
+          <div><dt>פגיעות</dt><dd id="res-hits">0</dd></div>
+          <div><dt>פספוסים</dt><dd id="res-misses">0</dd></div>
+          <div><dt>דיוק</dt><dd id="res-acc">0%</dd></div>
+          <div><dt>תגובה ממוצעת</dt><dd id="res-rt">–</dd></div>
+          <div><dt>רצף שיא</dt><dd id="res-streak">0</dd></div>
+          <div><dt>השיא שלך</dt><dd id="res-pb">0</dd></div>
+        </dl>
+        <p id="save-status" class="conn" aria-live="polite"></p>
+        <button type="button" class="btn primary" id="play-again">שחק שוב</button>
+        <button type="button" class="btn ghost" data-go="leaderboard">לוח מובילים</button>
+        <button type="button" class="btn link" data-go="home">למסך הפתיחה</button>
+      </div>
+    </section>
+
+    <!-- לוח מובילים -->
+    <section id="screen-leaderboard" class="screen" aria-labelledby="lb-title">
+      <div class="card">
+        <h2 id="lb-title">🏆 לוח מובילים</h2>
+        <p id="lb-status" class="conn" aria-live="polite"></p>
+        <ol id="lb-list" class="lb"></ol>
+        <button type="button" class="btn primary" id="lb-play">שחק</button>
+        <button type="button" class="btn link" data-go="home">למסך הפתיחה</button>
+      </div>
+    </section>
+
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
