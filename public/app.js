@@ -111,25 +111,42 @@ const fbReady = (async () => {
   }
 })();
 
+const retryBtn = $("save-retry");
+let pendingScore = null;
+retryBtn.addEventListener("click", () => { if (pendingScore !== null) saveScore(pendingScore); });
+
 async function saveScore(score) {
   const el = $("save-status");
+  pendingScore = score;
+  retryBtn.hidden = true;
   if (!(await fbReady)) { setStatus(el, "התוצאה לא נשמרה – לוח המובילים לא מחובר.", "warn"); return; }
   const { doc, getDoc, setDoc, serverTimestamp } = fb.api;
-  try {
-    setStatus(el, "שומר…");
-    const ref = doc(fb.db, "scores", fb.uid);
-    const snap = await getDoc(ref);
-    const prev = snap.exists() ? snap.data().score : -1;
-    if (score <= prev) {
-      setStatus(el, `השיא שלך בלוח נשאר ${prev}.`);
+  const ref = doc(fb.db, "scores", fb.uid);
+  let lastErr = null;
+  // עד 3 ניסיונות – בטלפון החיבור לפעמים נקטע לרגע בסוף המשחק
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      setStatus(el, attempt === 1 ? "שומר…" : `שומר… (ניסיון ${attempt})`);
+      const snap = await getDoc(ref);
+      const prev = snap.exists() ? snap.data().score : -1;
+      if (score <= prev) {
+        setStatus(el, `השיא שלך בלוח נשאר ${prev}.`);
+        pendingScore = null;
+        return;
+      }
+      await setDoc(ref, { nickname, score, updatedAt: serverTimestamp() });
+      setStatus(el, "התוצאה נשמרה בלוח המובילים ✓", "ok");
+      pendingScore = null;
       return;
+    } catch (err) {
+      lastErr = err;
+      console.error(`Save attempt ${attempt} failed:`, err);
+      if (err?.code === "permission-denied") break; // אין טעם לנסות שוב
+      await new Promise((r) => setTimeout(r, 1000 * attempt));
     }
-    await setDoc(ref, { nickname, score, updatedAt: serverTimestamp() });
-    setStatus(el, "התוצאה נשמרה בלוח המובילים ✓", "ok");
-  } catch (err) {
-    console.error("Save failed:", err);
-    setStatus(el, "שמירת התוצאה נכשלה.", "warn");
   }
+  setStatus(el, `שמירת התוצאה נכשלה (${lastErr?.code || lastErr?.message || "שגיאה לא ידועה"}).`, "warn");
+  retryBtn.hidden = false;
 }
 
 async function loadLeaderboard() {
